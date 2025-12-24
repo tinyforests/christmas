@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You ✨</title>
+  <meta name="description" content="A tiny choose-your-own-adventure Christmas card." />
+  <style>
+    :root{
+      --bg1:#0b1b14;
+      --bg2:#132a1f;
+      --card:#fff7ea;
+      --ink:#1c1c1c;
+      --muted:#4b4b4b;
+      --accent:#c43d5b;
+      --accent2:#1f7a5c;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+      color:var(--ink);
+      min-height:100vh;
+      background: radial-gradient(1200px 800px at 10% 0%, #1b3a2b 0%, transparent 60%),
+                  radial-gradient(1200px 900px at 90% 10%, #2a1a3a 0%, transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      overflow-x:hidden;
+    }
+    .wrap{
+      width:min(820px, 100%);
+      position:relative;
+    }
+    .glow{
+      position:absolute; inset:-40px;
+      background: radial-gradient(circle at 30% 20%, rgba(196,61,91,.22), transparent 45%),
+                  radial-gradient(circle at 75% 70%, rgba(31,122,92,.18), transparent 48%);
+      filter: blur(18px);
+      pointer-events:none;
+    }
+    .card{
+      position:relative;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      border: 1px solid rgba(0,0,0,.08);
+      overflow:hidden;
+    }
+    .topline{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+    .badge{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size: 12px;
+      letter-spacing:.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.92);
+      background: linear-gradient(90deg, var(--accent), #e07a3f);
+      padding: 8px 10px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(196,61,91,.25);
+      user-select:none;
+    }
+    .tiny{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size: 12px;
+      color: rgba(0,0,0,.55);
+      user-select:none;
+    }
+    h1{
+      margin: 10px 0 4px;
+      font-weight: 700;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.1;
+    }
+    .sub{
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .scene{
+      margin-top: 10px;
+      padding: 16px 14px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.035);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .text{
+      font-size: 18px;
+      line-height: 1.65;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button{
+      width:100%;
+      text-align:left;
+      border: 0;
+      padding: 14px 14px;
+      border-radius: 16px;
+      cursor:pointer;
+      background: #ffffff;
+      box-shadow: 0 10px 22px rgba(0,0,0,.08);
+      transition: transform .08s ease, box-shadow .08s ease;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size: 15px;
+      line-height: 1.3;
+      color: #222;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    button:hover{ transform: translateY(-1px); box-shadow: 0 14px 26px rgba(0,0,0,.12); }
+    button:active{ transform: translateY(0px); }
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 14px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .pill{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size: 12px;
+      color: rgba(0,0,0,.6);
+      background: rgba(0,0,0,.045);
+      border: 1px solid rgba(0,0,0,.08);
+      padding: 8px 10px;
+      border-radius: 999px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      user-select:none;
+    }
+    .linkbtn{
+      background: linear-gradient(90deg, var(--accent2), #2aa06b);
+      color: #fff;
+      border: none;
+      box-shadow: 0 14px 28px rgba(31,122,92,.22);
+    }
+    .linkbtn:hover{ box-shadow: 0 18px 34px rgba(31,122,92,.28); }
+    .footer{
+      margin-top: 12px;
+      color: rgba(0,0,0,.55);
+      font-size: 12px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    canvas#confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="glow"></div>
+    <div class="card" role="main">
+      <div class="topline">
+        <div class="badge">A tiny Christmas adventure</div>
+        <div class="tiny" id="dateLine"></div>
+      </div>
+
+      <h1 id="title">Hey love ❤️</h1>
+      <p class="sub" id="subtitle">A few choices. A lot of love. Minimal clicking.</p>
+
+      <div class="scene">
+        <p class="text" id="story"></p>
+        <div class="choices" id="choices"></div>
+
+        <div class="row">
+          <span class="pill" id="progress">✨ Chapter 1 of 6</span>
+          <button class="linkbtn" id="restartBtn" type="button">Restart</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Tip: full screen + volume on (optional).</span>
+        <span id="signature">— from someone wildly lucky</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Personalise these 3 lines ----
+    const wifeName = "My favourite human";   // e.g. "Natasha"
+    const fromName = "Tyson";                // your name
+    const privateJoke = "the tiny forest in the kitchen"; // optional easter egg
+
+    // Optional: if a secret song exists (mp3), put it next to this file and rename below.
+    // const musicFile = "song.mp3";
+
+    document.getElementById("title").textContent = `Hey ${wifeName} ❤️`;
+    document.getElementById("signature").textContent = `— ${fromName}`;
+
+    const dateLine = new Date().toLocaleDateString(undefined, { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+    document.getElementById("dateLine").textContent = dateLine;
+
+    // ---- Story nodes ----
+    const nodes = {
+      start: {
+        chapter: 1,
+        text:
+`Christmas has arrived, and so has a tiny adventure.
+
+There’s a door in the day—quiet, warm, and only for you.
+Behind it: a few choices, each one leading to something small, sincere, and true.
+
+Pick the vibe:`,
+        choices: [
+          { label: "🌿 Soft & cosy", to: "cosy" },
+          { label: "✨ Playful & silly", to: "silly" },
+          { label: "🔥 Romantic & spicy (PG)", to: "romantic" }
+        ]
+      },
+
+      cosy: {
+        chapter: 2,
+        text:
+`A blanket appears. The room softens. The world gets quieter.
+
+Somewhere in the background: kettle sounds, a gentle hush,
+and that feeling of being safe with someone who sees you properly.
+
+Choose the moment:`,
+        choices: [
+          { label: "☕ Tea on the couch", to: "tea" },
+          { label: "🌙 A slow evening walk", to: "walk" }
+        ]
+      },
+
+      silly: {
+        chapter: 2,
+        text:
+`A small elf is hired as event manager.
+He is immediately fired for glitter-related misconduct.
+
+Now it’s just us. Low budget. High affection.
+Pick the scene:`,
+        choices: [
+          { label: "🎁 The present that isn’t a present", to: "notpresent" },
+          { label: "🕺 A ridiculous dance break", to: "dance" }
+        ]
+      },
+
+      romantic: {
+        chapter: 2,
+        text:
+`Lights lower. The world narrows to one thing:
+
+You.
+
+Not perfect days. Not perfect timing.
+Just the steady kind of love that keeps showing up.
+
+Choose the setting:`,
+        choices: [
+          { label: "🕯️ Candlelight dinner at home", to: "dinner" },
+          { label: "🌌 Stargazing (blanket required)", to: "stars" }
+        ]
+      },
+
+      tea: {
+        chapter: 3,
+        text:
+`Mugs in hand. Knees tucked. A shared quiet.
+
+A question floats up, gentle as steam:
+What’s the best part of “us”?
+
+Pick the answer that feels right:`,
+        choices: [
+          { label: "🤝 Teamwork: life is better together", to: "teamwork" },
+          { label: "😂 Laughter: the daily medicine", to: "laughter" },
+          { label: "🫶 Kindness: the way love looks in practice", to: "kindness" }
+        ]
+      },
+
+      walk: {
+        chapter: 3,
+        text:
+`A walk where the streetlights feel like lanterns.
+The air is cool and clean.
+Every step says: this life is being built, moment by moment.
+
+Pick a small magic:`,
+        choices: [
+          { label: "🌿 Noticing tiny things (always you)", to: "noticing" },
+          { label: "🏡 Dreaming up the next chapter", to: "dreaming" }
+        ]
+      },
+
+      notpresent: {
+        chapter: 3,
+        text:
+`A box appears.
+Inside the box is… another box.
+Inside that box is… a note.
+
+It reads:
+“Redeem for one extremely sincere compliment.”
+
+Choose the compliment voucher:`,
+        choices: [
+          { label: "💛 “The way you care changes everything.”", to: "care" },
+          { label: "✨ “You make the ordinary feel like home.”", to: "home" },
+          { label: "🌿 “You bring beauty into places it didn’t exist yet.”", to: "beauty" }
+        ]
+      },
+
+      dance: {
+        chapter: 3,
+        text:
+`Okay. Dance break.
+
+No rules. No rhythm required.
+Just the kind of joy that resets the nervous system.
+
+Choose the soundtrack:`,
+        choices: [
+          { label: "🎶 80s power anthem energy", to: "anthem" },
+          { label: "🎵 Gentle groove in socks", to: "socks" }
+        ]
+      },
+
+      dinner: {
+        chapter: 3,
+        text:
+`Dinner at home.
+The fancy kind where effort is the love language.
+
+A toast is raised:
+To the heart of this whole thing.
+
+Choose the toast:`,
+        choices: [
+          { label: "🥂 To you — endlessly.", to: "toyou" },
+          { label: "🥂 To us — always learning, always choosing.", to: "tous" }
+        ]
+      },
+
+      stars: {
+        chapter: 3,
+        text:
+`A blanket. A sky full of reminders that everything is bigger than today.
+
+And yet, the best part is close enough to hold.
+
+Pick the wish:`,
+        choices: [
+          { label: "🌠 More slow mornings together", to: "mornings" },
+          { label: "🌠 More adventures (small + wild)", to: "adventures" }
+        ]
+      },
+
+      // ---- converging paths ----
+      teamwork: { chapter: 4, text: `Teamwork, every time.\n\nTwo people making a life — not by accident, but by choice.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      laughter: { chapter: 4, text: `Laughter: the best glue.\n\nThe kind that makes hard days lighter.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      kindness: { chapter: 4, text: `Kindness — the real romance.\n\nThe way love shows up when nobody’s watching.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      noticing: { chapter: 4, text: `Noticing tiny things — that’s a superpower.\n\nIt’s also why being loved by you feels like being understood.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      dreaming: { chapter: 4, text: `Dreaming up the next chapter.\n\nNot pressure. Just possibility.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      care: { chapter: 4, text: `Voucher redeemed.\n\nIt’s true: the way you care changes everything.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      home: { chapter: 4, text: `Voucher redeemed.\n\nYou make the ordinary feel like home.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      beauty: { chapter: 4, text: `Voucher redeemed.\n\nYou bring beauty into places it didn’t exist yet.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      anthem: { chapter: 4, text: `Absolutely iconic.\n\nA dance break was needed.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      socks: { chapter: 4, text: `Socks groove: elite.\n\nJoy achieved.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      toyou: { chapter: 4, text: `To you — endlessly.\n\nThat’s it. That’s the whole speech.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      tous: { chapter: 4, text: `To us — always learning, always choosing.\n\nSoft strength. Real life. Real love.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      mornings: { chapter: 4, text: `More slow mornings together.\n\nCoffee. Quiet. You.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+      adventures: { chapter: 4, text: `More adventures — small and wild.\n\nNew places, same team.\n\nPick the next door:`, choices: [
+        { label:"🔑 A secret message", to:"secret" },
+        { label:"🎄 The Christmas ending", to:"ending" }
+      ]},
+
+      secret: {
+        chapter: 5,
+        text:
+`Okay. Secret message unlocked.
+
+If love had a shape, it would look like:
+showing up,
+holding steady,
+and choosing tenderness even when life is loud.
+
+Also: ${privateJoke}.
+
+One final choice:`,
+        choices: [
+          { label: "💌 The love note (final)", to: "ending" },
+          { label: "🔁 One more loop (because yes)", to: "start" }
+        ]
+      },
+
+      ending: {
+        chapter: 6,
+        text:
+`Merry Christmas, ${wifeName}.
+
+Thank you for being you —
+for the warmth, the grit, the softness,
+and the way you make life feel real.
+
+This year, this home, this team…
+it’s all better because you’re in it.
+
+Now choose how this ends:`,
+        choices: [
+          { label: "🎁 Open the real present (go on, look under the tree)", to: "realpresent" },
+          { label: "💋 Claim a kiss (immediately)", to: "kiss" }
+        ],
+        confetti: true
+      },
+
+      realpresent: {
+        chapter: 6,
+        text:
+`Approved.
+
+Proceed to the present.
+If the present is tiny: it’s symbolic.
+If it’s big: it’s also symbolic.
+
+Either way: loved. Deeply.
+
+Merry Christmas. ❤️`,
+        choices: [
+          { label: "🔁 Restart", to: "start" }
+        ],
+        confetti: true
+      },
+
+      kiss: {
+        chapter: 6,
+        text:
+`This ending is the correct ending.
+
+Kiss issued.
+Cuddle pending.
+Christmas locked in.
+
+❤️`,
+        choices: [
+          { label: "🔁 Restart", to: "start" }
+        ],
+        confetti: true
+      }
+    };
+
+    // ---- Renderer ----
+    const storyEl = document.getElementById("story");
+    const choicesEl = document.getElementById("choices");
+    const progressEl = document.getElementById("progress");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function render(nodeId){
+      const node = nodes[nodeId];
+      if(!node) return;
+
+      storyEl.textContent = node.text;
+      progressEl.textContent = `✨ Chapter ${node.chapter} of 6`;
+
+      choicesEl.innerHTML = "";
+      node.choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = c.label;
+        btn.addEventListener("click", () => {
+          window.location.hash = c.to;
+        });
+        choicesEl.appendChild(btn);
+      });
+
+      if(node.confetti) burstConfetti();
+    }
+
+    restartBtn.addEventListener("click", () => {
+      window.location.hash = "start";
+    });
+
+    function currentNodeFromHash(){
+      const h = window.location.hash.replace("#","").trim();
+      return h && nodes[h] ? h : "start";
+    }
+
+    window.addEventListener("hashchange", () => render(currentNodeFromHash()));
+    render(currentNodeFromHash());
+
+    // ---- Confetti (tiny + lightweight) ----
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let W, H;
+    function resize(){
+      W = canvas.width = window.innerWidth * devicePixelRatio;
+      H = canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    window.addEventListener("resize", () => location.reload()); // simplest to keep scaling clean
+    // (Reload is acceptable for a Christmas card. Keeps code tiny.)
+
+    let pieces = [];
+    function burstConfetti(){
+      pieces = [];
+      const count = 120;
+      for(let i=0;i<count;i++){
+        pieces.push({
+          x: Math.random()*window.innerWidth,
+          y: -20 - Math.random()*200,
+          r: 3 + Math.random()*5,
+          vx: -2 + Math.random()*4,
+          vy: 2 + Math.random()*4.5,
+          rot: Math.random()*Math.PI,
+          vr: -0.2 + Math.random()*0.4,
+          life: 180 + Math.random()*80
+        });
+      }
+      animate();
+    }
+
+    let animating = false;
+    function animate(){
+      if(animating) return;
+      animating = true;
+
+      function frame(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.save();
+        ctx.setTransform(1,0,0,1,0,0); // draw in CSS pixels
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.vy += 0.02; // gravity
+          p.life -= 1;
+
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+
+          // no hard-coded colours requested, but confetti needs colour:
+          // keep it minimal and festive
+          const palette = ["#c43d5b","#1f7a5c","#e07a3f","#2a5bd7","#f0c94b"];
+          ctx.fillStyle = palette[Math.floor(Math.random()*palette.length)];
+          ctx.fillRect(-p.r, -p.r, p.r*2.2, p.r*1.4);
+
+          ctx.setTransform(1,0,0,1,0,0);
+        });
+        ctx.restore();
+
+        pieces = pieces.filter(p => p.life > 0 && p.y < window.innerHeight + 60);
+        if(pieces.length){
+          requestAnimationFrame(frame);
+        } else {
+          animating = false;
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+        }
+      }
+      // init sizing right before animation
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      frame();
+    }
+  </script>
+</body>
+</html>
